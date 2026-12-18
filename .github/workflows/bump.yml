@@ -1,0 +1,47 @@
+# Keeps each cask on its app's latest GitHub release.
+# Runs every few hours and can be started by hand from the Actions tab.
+# For each cask it reads the latest release tag of the app's repo, takes the
+# zip's checksum from the .sha256 file published next to it, and commits the
+# new version and sha256. It uses only this repo's own token, since the app
+# repos are public.
+name: Bump casks
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bump-casks
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Update Mental Menubar
+        run: |
+          set -euo pipefail
+          cask=Casks/mental-menubar.rb
+          tag=$(gh api repos/ampliflare/mental-menubar/releases/latest --jq .tag_name)
+          version=${tag#v}
+          current=$(sed -n 's/^  version "\(.*\)"$/\1/p' "$cask")
+          if [[ "$version" == "$current" ]]; then
+            echo "Already at $version"
+            exit 0
+          fi
+          sha=$(curl -fsSL "https://github.com/ampliflare/mental-menubar/releases/download/$tag/Mental-Menubar-$version.zip.sha256" | cut -d' ' -f1)
+          [[ "$sha" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::No checksum for $tag"; exit 1; }
+          sed -i -e "s/^  version \".*\"$/  version \"$version\"/" -e "s/^  sha256 \".*\"$/  sha256 \"$sha\"/" "$cask"
+          git diff
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Mental Menubar $version"
+          git push
