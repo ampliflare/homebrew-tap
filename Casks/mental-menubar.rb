@@ -1,6 +1,6 @@
 cask "mental-menubar" do
-  version "0.1.0"
-  sha256 "30873653403a0251b331b2e54e00f397e86167bb2585c551cfdd07437e82a966"
+  version "0.1.1"
+  sha256 "43f308fccfd43f000fb6a79c8dbcb4a671629569304012e0b9aa82d2ae023985"
 
   url "https://github.com/ampliflare/mental-menubar/releases/download/v#{version}/Mental-Menubar-#{version}.zip"
   name "Mental Menubar"
