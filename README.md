@@ -3,8 +3,14 @@
 Homebrew casks for [Ampliflare](https://github.com/ampliflare) apps.
 
 ```sh
+brew tap ampliflare/tap
+brew trust --cask ampliflare/tap/mental-menubar
 brew install --cask ampliflare/tap/mental-menubar
 ```
+
+Homebrew 7 only loads casks from taps outside Homebrew's own once you trust
+them. `brew trust --cask` trusts just that cask. `brew trust ampliflare/tap`
+trusts the whole tap.
 
 | Cask | App |
 |---|---|
